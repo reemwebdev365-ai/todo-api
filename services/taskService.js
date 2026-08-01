@@ -23,4 +23,13 @@ function getTaskById(id) {
   return formatTask(row);
 }
 
-module.exports = { getAllTasks, getTaskById };
+function createTask(title) {
+  const insert = db.prepare('INSERT INTO tasks (title, done) VALUES (?, ?)');
+  const result = insert.run(title, 0);
+
+  const newTask = db.prepare('SELECT * FROM tasks WHERE id = ?').get(result.lastInsertRowid);
+
+  return formatTask(newTask);
+}
+
+module.exports = { getAllTasks, getTaskById, createTask };
