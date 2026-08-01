@@ -32,4 +32,28 @@ function createTask(title) {
   return formatTask(newTask);
 }
 
-module.exports = { getAllTasks, getTaskById, createTask };
+function updateTask(id, title, done) {
+  const existing = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
+
+  if (!existing) return undefined;
+
+  const newTitle = title !== undefined ? title : existing.title;
+  const newDone = done !== undefined ? (done ? 1 : 0) : existing.done;
+
+  db.prepare('UPDATE tasks SET title = ?, done = ? WHERE id = ?')
+    .run(newTitle, newDone, id);
+
+  const updated = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
+  return formatTask(updated);
+}
+
+function deleteTask(id) {
+  const existing = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
+
+  if (!existing) return false;
+
+  db.prepare('DELETE FROM tasks WHERE id = ?').run(id);
+  return true;
+}
+
+module.exports = { getAllTasks, getTaskById, createTask, updateTask, deleteTask };
