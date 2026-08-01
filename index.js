@@ -1,10 +1,13 @@
 const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 const openapiDocument = require('./openapi.json');
+const db = require('./repositories/taskRepository');
+const taskRoutes = require('./routes/taskRoutes');
 const app = express();
 const PORT = 3000;
 
 app.use(express.json());
+app.use('/', taskRoutes);
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiDocument));
 
 let tasks = [
@@ -23,22 +26,6 @@ app.get('/', (req, res) => {
 app.get('/health', (req, res) => {
   res.json({ status: "ok" });
 });
-
-app.get('/tasks', (req, res) => {
-  res.json(tasks);
-});
-
-app.get('/tasks/:id', (req, res) => {
-  const id = Number(req.params.id);
-  const task = tasks.find(t => t.id === id);
-
-  if (!task) {
-    return res.status(404).json({ error: `Task ${id} not found` });
-  }
-
-  res.json(task);
-});
-
 
 app.post('/tasks', (req, res) => {
   const { title } = req.body;
@@ -59,9 +46,6 @@ app.post('/tasks', (req, res) => {
 
   res.status(201).json(newTask);
 });
-
-
-
 
 app.put('/tasks/:id', (req, res) => {
   const id = Number(req.params.id);
